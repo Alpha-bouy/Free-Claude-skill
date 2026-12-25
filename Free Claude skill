@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free AI drops by @rahulxbt1</title>
+<meta name="description" content="Free AI prompts, tools and websites. Follow and unlock.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2b2fd6;--ink:#10113a;--paper:#fff;--sun:#ffd23f;--mint:#7df0b5;--soft:#d9dbff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--paper);font:400 16px/1.55 "Instrument Sans",system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:28px 18px 60px}
+a{color:inherit}
+.handle{font-weight:600;text-decoration:none}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.05}
+h1{font-size:clamp(2.6rem,11vw,4.4rem);font-weight:800;letter-spacing:-.03em;margin:36px 0 14px}
+.lead{color:var(--soft);max-width:44ch}
+h2{font-size:1.6rem;margin:44px 0 16px}
+.card{background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:18px;margin-bottom:18px}
+.card h3{font-size:1.2rem;margin-bottom:10px}
+.card.done{background:var(--mint)}
+button,.btn{display:inline-block;background:var(--sun);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:11px 18px;font:600 1rem "Instrument Sans",system-ui,sans-serif;cursor:pointer;text-decoration:none;margin:4px 6px 4px 0}
+button:active,.btn:active{transform:translateY(2px)}
+input{width:100%;border:2px solid var(--ink);border-radius:12px;padding:12px;font:inherit;margin:8px 0}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#msg{min-height:1.5em;font-weight:600;margin-top:6px}
+.item{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.rank{font:800 2rem "Bricolage Grotesque",sans-serif;color:var(--bg)}
+.item p{grid-column:2}
+.stat{font-size:.88rem;font-weight:600;opacity:.7}
+.locked .what{filter:blur(6px);user-select:none}
+.tag{font-weight:600}
+footer{color:var(--soft);font-size:.9rem;margin-top:30px}
+</style>
+</head>
+<body>
+<main>
+  <a class="handle" id="handle" target="_blank" rel="noopener"></a>
+  <h1 id="title"></h1>
+  <p class="lead" id="lead"></p>
+
+  <h2>Unlock in 2 steps</h2>
+  <section class="card" id="s1">
+    <h3>1. Follow me on X</h3>
+    <a class="btn" id="follow" target="_blank" rel="noopener">Follow</a>
+  </section>
+  <section class="card" id="s2">
+    <h3>2. Paste my post link</h3>
+    <p>Open my post, copy its link and paste it here.</p>
+    <a class="btn" id="mypost" target="_blank" rel="noopener">Open my post</a>
+    <input id="link" type="url" placeholder="https://x.com/rahulxbt1/status/..." aria-label="Link to my post">
+    <button id="unlock">Unlock resources</button>
+    <p id="msg" role="status"></p>
+  </section>
+
+  <h2 id="listTitle"></h2>
+  <div id="list"></div>
+  <footer>New drop, new resources. Follow so you don’t miss the next one.</footer>
+</main>
+
+<script>
+/* ========= EDIT ONLY THIS BLOCK FOR EVERY NEW DROP ========= */
+const DROP = {
+  id: "claude-skills-1",   // change for every new drop (locks the page again)
+  handle: "rahulxbt1",
+  title: "5 free skills that make Claude far better",
+  lead: "Follow me and get all five GitHub links.",
+  postUrl: "",   // paste the link of YOUR post here
+  items: [  // shown in this order
+    {rank:5, name:"Find Skills (Vercel)", stat:"⭐ 39.4K, most-installed skill (4.4M installs)", text:"Tell Claude what you’re building and it finds and installs the right skills for you.", url:"https://github.com/vercel-labs/skills"},
+    {rank:4, name:"Claude-Mem", stat:"⭐ 117K", text:"Gives Claude memory across sessions and saves tokens by loading only what’s relevant.", url:"https://github.com/thedotmack/claude-mem"},
+    {rank:3, name:"UI UX Pro Max", stat:"⭐ 149.7K", text:"A library of UI styles, font pairings and UX rules so your app stops looking AI-generated.", url:"https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"},
+    {rank:2, name:"Anthropic’s Official Skills", stat:"⭐ 194.9K", text:"Frontend Design, Skill Creator, plus Word, PDF, PowerPoint and Excel, all in one package.", url:"https://github.com/anthropics/skills"},
+    {rank:1, name:"Superpowers", stat:"⭐ 317.8K", text:"Makes Claude brainstorm, plan, build in small tested steps and review its own work.", url:"https://github.com/obra/superpowers"}
+  ]
+};
+/* =========================================================== */
+
+const $ = id => document.getElementById(id);
+const KEY = "unlock:" + DROP.id;
+const done = {follow:false};
+let open = false;
+try { open = localStorage.getItem(KEY) === "1"; } catch(e) {}
+
+$("handle").textContent = "@" + DROP.handle;
+$("handle").href = "https://x.com/" + DROP.handle;
+$("follow").href = "https://x.com/intent/follow?screen_name=" + DROP.handle;
+$("follow").textContent = "Follow @" + DROP.handle;
+const statusId = u => (u.match(/^https:\/\/(www\.|mobile\.)?(x|twitter)\.com\/(\w{1,15}|i)\/status\/(\d+)/i) || [])[4];
+$("mypost").href = DROP.postUrl || "https://x.com/" + DROP.handle;
+$("title").textContent = DROP.title;
+$("lead").textContent = DROP.lead;
+
+function render(){
+  $("listTitle").textContent = open ? "Unlocked. Enjoy!" : "What’s inside (locked)";
+  $("list").innerHTML = DROP.items.map(i => `
+    <article class="card item ${open ? "" : "locked"}">
+      <span class="rank">#${i.rank}</span>
+      <h3 class="what">${open ? i.name : "Hidden resource"}</h3>
+      <p class="stat">${i.stat}</p>
+      <p class="what">${open ? i.text : "Complete both steps to see this one."}</p>
+      <p>${open ? `<a class="btn" href="${i.url}" target="_blank" rel="noopener">Open on GitHub</a>` : `<span class="tag">🔒 Locked</span>`}</p>
+    </article>`).join("");
+}
+
+$("follow").onclick = () => { done.follow = true; $("s1").classList.add("done"); };
+$("unlock").onclick = () => {
+  if (!done.follow) return $("msg").textContent = "Tap the follow button in step 1 first.";
+  const link = $("link").value.trim();
+  const id = statusId(link);
+  const ok = DROP.postUrl
+    ? id && id === statusId(DROP.postUrl)
+    : id && link.toLowerCase().includes("/" + DROP.handle.toLowerCase() + "/");
+  if (!ok) return $("msg").textContent = "That isn’t the link to my post. Copy it from the post and try again.";
+  open = true;
+  try { localStorage.setItem(KEY, "1"); } catch(e) {}
+  $("s2").classList.add("done");
+  $("msg").textContent = "Unlocked. Scroll down for your links.";
+  render();
+};
+render();
+</script>
+</body>
+</html>
