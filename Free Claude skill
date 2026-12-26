@@ -62,7 +62,6 @@ footer{color:var(--soft);font-size:.9rem;margin-top:30px}
 <script>
 /* ========= EDIT ONLY THIS BLOCK FOR EVERY NEW DROP ========= */
 const DROP = {
-  id: "claude-skills-1",   // change for every new drop (locks the page again)
   handle: "rahulxbt1",
   title: "5 free skills that make Claude far better",
   lead: "Follow me and get all five GitHub links.",
@@ -78,10 +77,8 @@ const DROP = {
 /* =========================================================== */
 
 const $ = id => document.getElementById(id);
-const KEY = "unlock:" + DROP.id;
 const done = {follow:false};
-let open = false;
-try { open = localStorage.getItem(KEY) === "1"; } catch(e) {}
+let open = false;  // every visit starts locked
 
 $("handle").textContent = "@" + DROP.handle;
 $("handle").href = "https://x.com/" + DROP.handle;
@@ -114,7 +111,6 @@ $("unlock").onclick = () => {
     : id && link.toLowerCase().includes("/" + DROP.handle.toLowerCase() + "/");
   if (!ok) return $("msg").textContent = "That isn’t the link to my post. Copy it from the post and try again.";
   open = true;
-  try { localStorage.setItem(KEY, "1"); } catch(e) {}
   $("s2").classList.add("done");
   $("msg").textContent = "Unlocked. Scroll down for your links.";
   render();
